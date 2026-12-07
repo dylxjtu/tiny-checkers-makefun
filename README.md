@@ -12,18 +12,16 @@ A 4 KB Python checkers engine for the make.fun `tiny-checkers-01` bounty
 ## Design
 
 - Bitboard move generation (32 dark squares, precomputed tables).
-- Iterative-deepening PVS: transposition table, killers, history
-  heuristic, late-move reductions, capture quiescence.
-- Deterministic node budgets only; self-correcting pacing spreads a
-  13.5M-node allowance over the trial's remaining moves.
-- Evaluation: material (man 100, king 150) + PSTs, mobility with danger
-  squares, runaway/blocked men, king endgame edge-driving and hunting,
-  40-ply clock pressure, repetition contempt by material balance.
-- 61-entry opening book over the 156 ACF ballots (300k-node self-play).
+- Iterative-deepening PVS: TT, killers, history, LMR, futility,
+  capture quiescence, cached eval, partial root results at the node limit.
+- Deterministic node budgets; self-correcting pacing spreads an
+  11.5M-node allowance over the trial, extra in king endgames.
+- Evaluation: material (man 100, king 150) + PSTs, safe mobility,
+  runaway/blocked/supported men, back-rank guard, king edge-driving,
+  man-hunting, tempo; 40-ply pressure and repetition contempt
+  push wins over draws.
+- 36-entry ACF opening book (deep self-play disagreements).
 
-`main.py` is the packed entry (kit `compress`, lzma) produced from the
-readable source; see `REPORT.md` for validation numbers.
+## Run
 
-## License
-
-MIT. See [LICENSE](LICENSE).
+The platform runs `python3 main.py` with `MAKEFUN_ENV_URL` set.

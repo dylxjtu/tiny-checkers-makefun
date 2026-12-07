@@ -1,24 +1,11 @@
-# tiny-checkers v2 report
+# 2026-12-07: ship v4
 
-Packed `main.py`: 4,044 bytes (kit `compress`, lzma) from `v2_source.py`
-(8,766 bytes, sha256 1f3146ad…); entry sha256 b851b975…, reproducible.
+Three changes vs v3: eval tapers multiplicatively to 0 at the 40-ply draw (no sign flips); static eval cached (lru_cache) and pure-king endings get full eval incl. edge-driving; root search keeps the best move of the interrupted depth and spends the full node budget.
 
-## Changes vs v1
+40-game screens at 8k vs v3 (W/D/L): baseline 6/28/6, A 9/26/5, B 10/28/2, C 6/30/4; B frozen. Two held-out 120-game sets vs v3: 16/94/10 (+17.4 Elo, paired 95% CI [-12.1,+47.1], seed 473911) and 20/94/6 (+41±32, seed 20261207); pooled 36/188/16, about +29 Elo.
 
-- Repetition handling, material-aware contempt; history + path tracking.
-- Eval: blocked men, runaway bonus, king endgame edge-driving/hunting,
-  behind-side king bonus, 40-ply pressure from ply 17.
-- Search: history heuristic + LMR (aspiration: no gain, removed).
-  King 150 kept (220: -6 Elo).
-- 61-entry ACF opening book (300k-node self-play, disagreement moves).
-- Self-correcting pacing: 13.5M-node allowance spread over remaining
-  moves (fixed caps starved late games at 1,200 nodes).
+Practice Elo 0-6: 1225, 1144, 1202, 1118, 1164, 1189, 1157; mean 1171.3 vs v3's 1170 (different house keys). W/D/L by level: depth-6 3/8/1, depth-8 7/40/23, nodes-32k 8/18/18, nodes-125k 1/23/13, nodes-32k+1 0/0/1, nodes-125k+1 0/0/3 — first wins at nodes-32k/125k, where v3 had none. Worst trial 327.4s/360s, worst move 1.86s/10s, no time losses; 7/7 replays matched byte-for-byte.
 
-## Validation (local, deterministic)
+Packed main.py 4,066 B via kit compress; movegen and successors agree with v3 on 2,000 positions; 38 fresh-process move/score comparisons and rules tests pass.
 
-- vs v1, equal 15k budgets: 120 games 26W 80D 14L (+35 ±32 Elo);
-  final build 60 games 18W 38D 4L (+83 ±46).
-- Handicap (down a man): v2 25.0% vs v1; v1 12.5% vs v2.
-- Practice paired (trials 0-6): v2 mean 1088, v1 1053 (+35).
-- Clock: trials 218-309 s (limit 360); worst move 4.8 s (limit 10).
-- Rules tests + determinism: all pass.
+Platform: v3 Elo 1186; v4's +29 is local practice caliber.
